@@ -1,10 +1,9 @@
 // commonjs so it can be run without transpiling
 const { v4: uuid } = require('uuid')
-const fetch = require('node-fetch')
 const {
   BLOG_INDEX_ID: pageId,
-  NOTION_TOKEN,
   API_ENDPOINT,
+  getNotionHeaders,
 } = require('./server-constants')
 
 async function main() {
@@ -312,10 +311,7 @@ async function main() {
 
   const res = await fetch(`${API_ENDPOINT}/submitTransaction`, {
     method: 'POST',
-    headers: {
-      cookie: `token_v2=${NOTION_TOKEN}`,
-      'content-type': 'application/json',
-    },
+    headers: getNotionHeaders(),
     body: JSON.stringify(requestBody),
   })
 
@@ -327,10 +323,7 @@ async function main() {
 async function getExistingexistingBlockId() {
   const res = await fetch(`${API_ENDPOINT}/loadPageChunk`, {
     method: 'POST',
-    headers: {
-      cookie: `token_v2=${NOTION_TOKEN}`,
-      'content-type': 'application/json',
-    },
+    headers: getNotionHeaders(),
     body: JSON.stringify({
       pageId,
       limit: 25,
@@ -347,7 +340,7 @@ async function getExistingexistingBlockId() {
   }
   const data = await res.json()
   const id = Object.keys(data ? data.recordMap.block : {}).find(
-    id => id !== pageId
+    (id) => id !== pageId
   )
   return id || uuid()
 }
@@ -355,10 +348,7 @@ async function getExistingexistingBlockId() {
 async function getUserId() {
   const res = await fetch(`${API_ENDPOINT}/loadUserContent`, {
     method: 'POST',
-    headers: {
-      cookie: `token_v2=${NOTION_TOKEN}`,
-      'content-type': 'application/json',
-    },
+    headers: getNotionHeaders(),
     body: '{}',
   })
 

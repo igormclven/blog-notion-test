@@ -1,7 +1,10 @@
-import fetch from 'node-fetch'
 import { getError } from './rpc'
 import { NextApiResponse } from 'next'
-import { NOTION_TOKEN, API_ENDPOINT } from './server-constants'
+import {
+  NOTION_TOKEN,
+  API_ENDPOINT,
+  getNotionHeaders,
+} from './server-constants'
 
 export default async function getNotionAsset(
   res: NextApiResponse,
@@ -10,13 +13,14 @@ export default async function getNotionAsset(
 ): Promise<{
   signedUrls: string[]
 }> {
+  if (!NOTION_TOKEN) {
+    throw new Error('NOTION_TOKEN is not set in env')
+  }
+
   const requestURL = `${API_ENDPOINT}/getSignedFileUrls`
   const assetRes = await fetch(requestURL, {
     method: 'POST',
-    headers: {
-      cookie: `token_v2=${NOTION_TOKEN}`,
-      'content-type': 'application/json',
-    },
+    headers: getNotionHeaders(),
     body: JSON.stringify({
       urls: [
         {

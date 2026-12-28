@@ -1,10 +1,10 @@
 # Notion Blog
 
-This is an example Next.js project that shows Next.js' upcoming SSG (static-site generation) support using Notion's **private** API for a backend.
+This is a Next.js 16 and React 19 project that uses Notion's **private** API as a blog backend.
 
-**Note**: This example uses the experimental SSG hooks only available in the Next.js canary branch! The APIs used within this example will change over time. Since it is using a private API and experimental features, use at your own risk as these things could change at any moment.
+The app can run locally without Notion credentials. In that mode, `/blog` shows an empty state and `/atom` contains an empty feed. Add `NOTION_TOKEN` and `BLOG_INDEX_ID` to enable the Notion integration.
 
-**Live Example hosted on Vercel**: https://notion-blog.vercel.app/
+The integration uses Notion's private API and may break if Notion changes its internal endpoints.
 
 ## Getting Started
 
@@ -18,7 +18,7 @@ Deploy your own Notion blog with Vercel.
 
 or
 
-1. Clone this repo `git clone https://github.com/ijjk/notion-blog.git`
+1. Clone this repo `git clone https://github.com/igormclven/blog-notion-test.git`
 2. Configure project with [`vc`](https://vercel.com/download)
 3. Add your `NOTION_TOKEN` and `BLOG_INDEX_ID` as environment variables in [your project](https://vercel.com/docs/integrations?query=envir#project-level-apis/project-based-environment-variables). See [here](#getting-blog-index-and-token) for how to find these values
 4. Do final deployment with `vc`
@@ -32,8 +32,8 @@ Note: if redeploying with `vc` locally and you haven't made any changes to the a
 ### Using the Pre-Configured Script
 
 1. Create a blank page in Notion
-2. Clone this repo `git clone https://github.com/ijjk/notion-blog.git`
-3. Install dependencies `cd notion-blog && yarn`
+2. Clone this repo `git clone https://github.com/igormclven/blog-notion-test.git`
+3. Install dependencies `cd blog-notion-test && npm install`
 4. Run script to create table `NOTION_TOKEN='token' BLOG_INDEX_ID='new-page-id' node scripts/create-table.js` See [here](#getting-blog-index-and-token) for finding the id for the new page
 
 ### Manually Creating the Table
@@ -71,12 +71,13 @@ To get your Notion token, open Notion and look for the `token_v2` cookie.
 
 ## Running Locally
 
-To run the project locally you need to follow steps 1 and 2 of [deploying](#deploy-your-own) and then follow the below steps
+Use Node.js 26 and npm 11.
 
-1. Install dependencies `yarn`
-2. Expose `NOTION_TOKEN` and `BLOG_INDEX_ID` in your environment `export NOTION_TOKEN='<your-token>'`and `export BLOG_INDEX_ID='<your-blog-index-id>'` or `set NOTION_TOKEN="<your-token>" && set BLOG_INDEX_ID="<your-blog-index-id>"` for Windows
-3. Run next in development mode `yarn dev`
-4. Build and run in production mode `yarn build && yarn start`
+1. Install dependencies with `npm install`.
+2. Optional: copy `.env.example` to `.env.local` and fill in `NOTION_TOKEN` and `BLOG_INDEX_ID`.
+3. Run in development mode with `npm run dev`.
+4. Validate types with `npm run typecheck`.
+5. Build and run in production mode with `npm run build` and `npm start`.
 
 ## Credits
 

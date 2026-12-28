@@ -1,6 +1,9 @@
 import rpc from './rpc'
+import { hasNotionConfig } from './server-constants'
 
 export default async function getNotionUsers(ids: string[]) {
+  if (!hasNotionConfig || ids.length === 0) return { users: {} }
+
   const { results = [] } = await rpc('getRecordValues', {
     requests: ids.map((id: string) => ({
       id,

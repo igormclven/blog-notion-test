@@ -25,11 +25,11 @@ export default async function loadTable(collectionBlock: any, isPosts = false) {
     const row: any = {}
 
     if (!props) continue
-    if (entry.value.content) {
+    if (entry.value.id) {
       row.id = entry.value.id
     }
 
-    schemaKeys.forEach(key => {
+    schemaKeys.forEach((key) => {
       // might be undefined
       let val = props[key] && props[key][0][0]
 

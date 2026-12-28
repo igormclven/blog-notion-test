@@ -3,9 +3,15 @@ import rpc, { values } from './rpc'
 import getTableData from './getTableData'
 import { getPostPreview } from './getPostPreview'
 import { readFile, writeFile } from '../fs-helpers'
-import { BLOG_INDEX_ID, BLOG_INDEX_CACHE } from './server-constants'
+import {
+  BLOG_INDEX_ID,
+  BLOG_INDEX_CACHE,
+  hasNotionConfig,
+} from './server-constants'
 
 export default async function getBlogIndex(previews = true) {
+  if (!hasNotionConfig) return {}
+
   let postsTable: any = null
   const useCache = process.env.USE_CACHE === 'true'
   const cacheFile = `${BLOG_INDEX_CACHE}${previews ? '_previews' : ''}`

@@ -1,10 +1,9 @@
 import Link from 'next/link'
-import fetch from 'node-fetch'
 import { useRouter } from 'next/router'
 import Header from '../../components/header'
 import Heading from '../../components/heading'
 import components from '../../components/dynamic'
-import ReactJSXParser from '@zeit/react-jsx-parser'
+import ReactJSXParser from 'react-jsx-parser'
 import blogStyles from '../../styles/blog.module.css'
 import { textBlock } from '../../lib/notion/renderers'
 import getPageData from '../../lib/notion/getPageData'
@@ -28,7 +27,7 @@ export async function getStaticProps({ params: { slug }, preview }) {
         redirect: '/blog',
         preview: false,
       },
-      unstable_revalidate: 5,
+      revalidate: 5,
     }
   }
   const postData = await getPageData(post.id)
@@ -82,6 +81,12 @@ export async function getStaticPaths() {
 }
 
 const listTypes = new Set(['bulleted_list', 'numbered_list'])
+const jsxParserComponents = {
+  a: components.a,
+  Code: components.Code,
+  Counter: components.Counter,
+  Equation: components.Equation,
+}
 
 const RenderPost = ({ post, redirect, preview }) => {
   const router = useRouter()
@@ -93,7 +98,7 @@ const RenderPost = ({ post, redirect, preview }) => {
       key: string
       isNested?: boolean
       nested: string[]
-      children: React.ReactFragment
+      children: React.ReactNode
     }
   } = {}
 
@@ -144,8 +149,11 @@ const RenderPost = ({ post, redirect, preview }) => {
           <div className={blogStyles.previewAlert}>
             <b>Note:</b>
             {` `}Viewing in preview mode{' '}
-            <Link href={`/api/clear-preview?slug=${post.Slug}`}>
-              <button className={blogStyles.escapePreview}>Exit Preview</button>
+            <Link
+              href={`/api/clear-preview?slug=${post.Slug}`}
+              className={blogStyles.escapePreview}
+            >
+              Exit Preview
             </Link>
           </div>
         </div>
@@ -220,7 +228,7 @@ const RenderPost = ({ post, redirect, preview }) => {
             listTagName = null
           }
 
-          const renderHeading = (Type: string | React.ComponentType) => {
+          const renderHeading = (Type: React.ElementType) => {
             toRender.push(
               <Heading key={id}>
                 <Type key={id}>{textBlock(properties.title, true, id)}</Type>
@@ -401,9 +409,8 @@ const RenderPost = ({ post, redirect, preview }) => {
                     <ReactJSXParser
                       key={id}
                       jsx={content}
-                      components={components}
+                      components={jsxParserComponents as any}
                       componentsOnly={false}
-                      renderInpost={false}
                       allowUnknownElements={true}
                       blacklistedTags={['script', 'style']}
                     />
