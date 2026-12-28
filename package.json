@@ -15,7 +15,6 @@
     "test:e2e": "playwright test",
     "notion:check": "tsx scripts/notion/check.ts",
     "notion:setup": "tsx scripts/notion/setup.ts",
-    "notion:migrate": "tsx scripts/notion/migrate.ts",
     "preview:link": "tsx scripts/preview-link.ts",
     "lint-staged": "lint-staged"
   },

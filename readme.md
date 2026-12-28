@@ -108,23 +108,6 @@ npm run preview:link -- mi-post
 
 El enlace activa Draft Mode y permite ver borradores sin publicarlos. Para salir, usa el enlace del aviso de preview.
 
-## Migración desde la API privada anterior
-
-Si todavía tienes el contenido antiguo basado en `token_v2`, añade temporalmente:
-
-```env
-NOTION_TOKEN=token_v2_antiguo
-BLOG_INDEX_ID=id_de_la_pagina_antigua
-```
-
-Después ejecuta:
-
-```bash
-npm run notion:migrate
-```
-
-El script es idempotente por `Slug`. Una vez completada la migración, elimina `NOTION_TOKEN` y `BLOG_INDEX_ID` de `.env.local`.
-
 ## Scripts disponibles
 
 ```bash
@@ -139,7 +122,6 @@ npm test               # Pruebas unitarias e integración
 npm run test:e2e       # Pruebas E2E con Playwright
 npm run notion:check   # Validar Notion
 npm run notion:setup   # Crear/verificar la base de datos
-npm run notion:migrate # Migrar contenido antiguo
 npm run preview:link   # Generar enlace de preview
 ```
 
