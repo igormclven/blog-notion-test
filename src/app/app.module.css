@@ -1,0 +1,13 @@
+.notFound,
+.loading {
+  min-height: 60vh;
+  padding-block: var(--gap-16);
+}
+
+.notFound p {
+  max-width: 38rem;
+}
+
+.notFound .button {
+  margin-top: var(--gap-4);
+}

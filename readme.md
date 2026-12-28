@@ -1,86 +1,172 @@
-# Notion Blog
+# Blog Notion
 
-This is a Next.js 16 and React 19 project that uses Notion's **private** API as a blog backend.
+Plantilla reusable de blog creada con **Next.js 16**, **React 19**, **TypeScript** y la **API oficial de Notion**. Incluye App Router, Markdown v2, modo demo, preview seguro, Atom, sitemap y pruebas locales.
 
-The app can run locally without Notion credentials. In that mode, `/blog` shows an empty state and `/atom` contains an empty feed. Add `NOTION_TOKEN` and `BLOG_INDEX_ID` to enable the Notion integration.
+Repositorio: https://github.com/igormclven/blog-notion-test
 
-The integration uses Notion's private API and may break if Notion changes its internal endpoints.
+## Características
 
-## Getting Started
+- App Router y Server Components.
+- Contenido gestionado desde una base de datos de Notion.
+- Renderizado Markdown con GFM, código, matemáticas y tablas.
+- Modo demo sin credenciales.
+- Preview de borradores con enlaces firmados y Draft Mode.
+- Feed Atom, sitemap y robots.
+- Diseño responsive, accesible y configurable.
+- TypeScript estricto, ESLint, Prettier, Vitest y Playwright.
 
-To view the steps to setup Notion to work with this example view the post at https://notion-blog.vercel.app/blog/my-first-post or follow the steps below.
+## Requisitos
 
-## Deploy Your Own
+- Node.js 26.
+- npm 11.
+- Cuenta de Notion con acceso a crear integraciones y compartir páginas.
 
-Deploy your own Notion blog with Vercel.
+## Inicio rápido
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/git/external?repository-url=https://github.com/ijjk/notion-blog/tree/main&project-name=notion-blog&repository-name=notion-blog)
+```bash
+git clone https://github.com/igormclven/blog-notion-test.git
+cd blog-notion-test
+npm install
+npm run dev
+```
 
-or
+Sin configurar Notion, la aplicación muestra un post de demostración en `/blog`.
 
-1. Clone this repo `git clone https://github.com/igormclven/blog-notion-test.git`
-2. Configure project with [`vc`](https://vercel.com/download)
-3. Add your `NOTION_TOKEN` and `BLOG_INDEX_ID` as environment variables in [your project](https://vercel.com/docs/integrations?query=envir#project-level-apis/project-based-environment-variables). See [here](#getting-blog-index-and-token) for how to find these values
-4. Do final deployment with `vc`
+## Configuración
 
-Note: if redeploying with `vc` locally and you haven't made any changes to the application's source and only edited in Notion you will need use `vc -f` to bypass build de-duping
+Copia el archivo de ejemplo:
 
-## Creating Your Pages Table
+```bash
+cp .env.example .env.local
+```
 
-**Note**: this is auto run if a table isn't detected the first time visiting `/blog`
+### Modo demo
 
-### Using the Pre-Configured Script
+```env
+DEMO_MODE=true
+```
 
-1. Create a blank page in Notion
-2. Clone this repo `git clone https://github.com/igormclven/blog-notion-test.git`
-3. Install dependencies `cd blog-notion-test && npm install`
-4. Run script to create table `NOTION_TOKEN='token' BLOG_INDEX_ID='new-page-id' node scripts/create-table.js` See [here](#getting-blog-index-and-token) for finding the id for the new page
+Con `DEMO_MODE=auto`, la demo se activa cuando no existen credenciales oficiales de Notion.
 
-### Manually Creating the Table
+## Conectar Notion oficial
 
-1. Create a blank page in Notion
-2. Create a **inline** table on that page, don't use a full page table as it requires querying differently
-3. Add the below fields to the table
+1. Crea una integración interna o un token de acceso personal en el portal de desarrolladores de Notion.
+2. Crea una página en blanco que actuará como padre de la base de datos.
+3. Comparte esa página con la integración.
+4. Configura las variables:
 
-The table should have the following properties:
+```env
+NOTION_API_TOKEN=tu_token_oficial
+NOTION_PARENT_PAGE_ID=id_de_la_pagina_padre
+SITE_URL=http://localhost:3000
+PREVIEW_SECRET=un_secreto_largo_y_aleatorio
+DEMO_MODE=auto
+```
 
-- `Page`: this the blog post's page
-- `Slug`: this is the blog post's slug relative to `/blog`, it should be a text property
-- `Published`: this filters blog posts in **production**, it should be a checkbox property
-- `Date`: this is when the blog post appears as posted, it should be a date property
-- `Authors`: this is a list of Notion users that wrote the post, it should be a person property
+5. Crea la base de datos:
 
-![Example Blog Posts Table](./assets/table-view.png)
+```bash
+npm run notion:setup
+```
 
-## Getting Blog Index and Token
+6. Copia el `NOTION_DATA_SOURCE_ID` que imprime el script a `.env.local`:
 
-To get your blog index value, open Notion and Navigate to the Notion page with the table you created above. While on this page you should be able to get the page id from either:
+```env
+NOTION_DATA_SOURCE_ID=id_de_la_fuente_de_datos
+```
 
-- the URL, if the URL of your page is https://www.notion.so/Blog-S5qv1QbUzM1wxm3H3SZRQkupi7XjXTul then your `BLOG_INDEX_ID` is `S5qv1QbU-zM1w-xm3H-3SZR-Qkupi7XjXTul`
-- the `loadPageChunk` request, if you open your developer console and go to the network tab then reload the page you should see a request for `loadPageChunk` and in the request payload you should see a `pageId` and that is your `BLOG_INDEX_ID`
+7. Valida la conexión y el esquema:
 
-To get your Notion token, open Notion and look for the `token_v2` cookie.
+```bash
+npm run notion:check
+```
 
-## Creating Blog Posts
+## Modelo de contenido
 
-1. In Notion click new on the table to add a new row
-2. Fill in the Page name, slug, Date, and Authors
-3. At the top of the content area add the content you want to show as a preview (keep this under 2 paragraphs)
-4. Add a divider block under your preview content
-5. Add the rest of your content under the divider block
+Cada fila de la base de datos es un post:
 
-## Running Locally
+| Propiedad   | Tipo         | Descripción                                           |
+| ----------- | ------------ | ----------------------------------------------------- |
+| `Title`     | Title        | Título del post                                       |
+| `Slug`      | Rich text    | URL relativa; se genera desde el título si está vacío |
+| `Published` | Checkbox     | Controla si aparece en el blog público                |
+| `Date`      | Date         | Fecha de publicación                                  |
+| `Authors`   | People       | Autores del post                                      |
+| `Excerpt`   | Rich text    | Resumen para listados y metadatos                     |
+| `Cover`     | Cover nativo | Imagen de portada de la página                        |
+| `Tags`      | Multi-select | Etiquetas opcionales                                  |
 
-Use Node.js 26 and npm 11.
+El contenido del post se escribe directamente en la página de Notion y se consume mediante Markdown v2.
 
-1. Install dependencies with `npm install`.
-2. Optional: copy `.env.example` to `.env.local` and fill in `NOTION_TOKEN` and `BLOG_INDEX_ID`.
-3. Run in development mode with `npm run dev`.
-4. Validate types with `npm run typecheck`.
-5. Build and run in production mode with `npm run build` and `npm start`.
+## Preview de borradores
 
-## Credits
+Genera un enlace válido durante 15 minutos:
 
-- Guillermo Rauch [@rauchg](https://twitter.com/rauchg) for the initial idea
-- Shu Ding [@shuding\_](https://twitter.com/shuding_) for the design help
-- Luis Alvarez [@luis_fades](https://twitter.com/luis_fades) for design help and bug catching
+```bash
+npm run preview:link -- mi-post
+```
+
+El enlace activa Draft Mode y permite ver borradores sin publicarlos. Para salir, usa el enlace del aviso de preview.
+
+## Migración desde la API privada anterior
+
+Si todavía tienes el contenido antiguo basado en `token_v2`, añade temporalmente:
+
+```env
+NOTION_TOKEN=token_v2_antiguo
+BLOG_INDEX_ID=id_de_la_pagina_antigua
+```
+
+Después ejecuta:
+
+```bash
+npm run notion:migrate
+```
+
+El script es idempotente por `Slug`. Una vez completada la migración, elimina `NOTION_TOKEN` y `BLOG_INDEX_ID` de `.env.local`.
+
+## Scripts disponibles
+
+```bash
+npm run dev            # Desarrollo
+npm run build          # Build de producción
+npm start              # Servidor de producción
+npm run typecheck      # TypeScript
+npm run lint           # ESLint
+npm run format         # Formatear
+npm run format:check   # Validar formato
+npm test               # Pruebas unitarias e integración
+npm run test:e2e       # Pruebas E2E con Playwright
+npm run notion:check   # Validar Notion
+npm run notion:setup   # Crear/verificar la base de datos
+npm run notion:migrate # Migrar contenido antiguo
+npm run preview:link   # Generar enlace de preview
+```
+
+## Pruebas
+
+```bash
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+Las pruebas E2E usan el modo demo y no requieren credenciales de Notion.
+
+## Seguridad
+
+- Las credenciales solo se usan en el servidor.
+- El preview usa tokens HMAC con expiración.
+- El endpoint de assets valida dominios de Notion y limita redirecciones y tamaño.
+- Se incluyen headers CSP, HSTS, anti-clickjacking y protección de tipos MIME.
+- `.env.local` está ignorado por Git.
+
+## Créditos
+
+Este proyecto está inspirado en el trabajo de **ijjk**. Créditos originales:
+
+- Guillermo Rauch: idea inicial.
+- Shu Ding: ayuda con el diseño.
+- Luis Alvarez: ayuda con el diseño y detección de errores.
+
+La licencia MIT se conserva en `license`.
